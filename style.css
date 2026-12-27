@@ -1,220 +1,452 @@
+
+/* =========================
+   VESSEL 2.0 — COMPLETE STYLE
+========================= */
+
 * {
   box-sizing: border-box;
 }
+
+html,
 body {
+  width: 100%;
+  min-height: 100%;
   margin: 0;
-  min-height: 100vh;
-  background: #000;
-  color: white;
-  font-family: Arial, sans-serif;
-  overflow-x: hidden;
-  transition: background .3s, color .3s;
 }
+
+body {
+  background: #000;
+  color: #fff;
+  font-family: Arial, Helvetica, sans-serif;
+  overflow-x: hidden;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* BACKGROUND */
+
 body::before {
   content: "";
   position: fixed;
   inset: 0;
   pointer-events: none;
-  background-image:
-    radial-gradient(1px 1px at 10% 20%, #777 50%, transparent),
-    radial-gradient(1px 1px at 70% 40%, #aaa 50%, transparent),
-    radial-gradient(1px 1px at 35% 80%, #666 50%, transparent),
-    radial-gradient(1px 1px at 90% 90%, #888 50%, transparent);
-  background-size: 250px 250px;
-  opacity: .35;
-  animation: stars 15s linear infinite;
+  z-index: -1;
+  background:
+    radial-gradient(circle at 20% 25%, #ffffff35 1px, transparent 2px),
+    radial-gradient(circle at 75% 40%, #ffffff25 1px, transparent 2px),
+    radial-gradient(circle at 45% 80%, #ffffff20 1px, transparent 2px);
+  background-size: 180px 180px, 240px 240px, 300px 300px;
+  animation: stars 35s linear infinite;
 }
+
 @keyframes stars {
-  to { transform: translateY(-80px); }
+  from {
+    background-position: 0 0, 0 0, 0 0;
+  }
+  to {
+    background-position: 180px 180px, -240px 240px, 300px -300px;
+  }
 }
-.top-bar {
-  padding: 14px 18px;
+
+/* HOMEPAGE */
+
+#homePage {
+  min-height: 100vh;
   position: relative;
-  z-index: 5;
 }
-.search {
+
+/* TOP ADDRESS BAR */
+
+.top-bar {
+  position: absolute;
+  top: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(650px, calc(100% - 36px));
+}
+
+#addressForm {
   width: 100%;
-  height: 38px;
+}
+
+#address {
+  width: 100%;
+  height: 42px;
+  padding: 0 18px;
   border: 1px solid #292929;
-  border-radius: 22px;
-  background: rgba(20,20,20,.8);
-  color: white;
-  padding: 0 16px;
+  border-radius: 25px;
   outline: none;
+  background: #111;
+  color: white;
   font-size: 14px;
-  transition: .3s;
-  backdrop-filter: blur(12px);
+  transition: border 0.2s, background 0.2s;
 }
-.search:focus {
-  border-color: #888;
-  box-shadow: 0 0 18px rgba(255,255,255,.12);
+
+#address:focus {
+  border-color: #777;
+  background: #171717;
 }
-.center {
-  min-height: 75vh;
+
+/* CENTER LOGO AREA */
+
+.logo-area {
+  position: absolute;
+  top: 47%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(520px, calc(100% - 36px));
   display: flex;
   flex-direction: column;
-  justify-content: center;
   align-items: center;
-  padding: 20px;
-  position: relative;
-  z-index: 1;
+  text-align: center;
 }
-.logo-area {
-  position: relative;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  margin-bottom: 35px;
-  min-height: 190px;
-}
+
+/* ECLIPSE */
+
 .eclipse {
   position: absolute;
   width: 190px;
   height: 190px;
+  top: -65px;
+  left: 50%;
+  transform: translateX(-50%);
   border-radius: 50%;
-  background: #050505;
+  background: radial-gradient(
+    circle,
+    #050505 54%,
+    #111 58%,
+    #555 62%,
+    #aaa 65%,
+    transparent 72%
+  );
   box-shadow:
-    0 0 12px white,
-    0 0 35px rgba(255,255,255,.8),
-    0 0 75px rgba(255,255,255,.3);
-  animation: eclipse 8s ease-in-out infinite alternate;
+    0 0 25px #ffffff35,
+    0 0 65px #ffffff20,
+    0 0 110px #ffffff12;
+  animation: eclipseGlow 5s ease-in-out infinite alternate;
+  pointer-events: none;
 }
+
 .eclipse::before {
   content: "";
   position: absolute;
   inset: -9px;
   border-radius: 50%;
-  border: 2px solid rgba(255,255,255,.9);
-  filter: blur(4px);
+  border: 2px solid #ffffff70;
+  filter: blur(5px);
 }
+
+@keyframes eclipseGlow {
+  from {
+    box-shadow:
+      0 0 20px #ffffff25,
+      0 0 45px #ffffff15;
+  }
+  to {
+    box-shadow:
+      0 0 35px #ffffff55,
+      0 0 80px #ffffff25,
+      0 0 120px #ffffff15;
+  }
+}
+
+/* VESSEL LOGO */
+
 .logo {
   position: relative;
-  z-index: 2;
+  z-index: 1;
+  margin: 0 0 32px;
   font-size: clamp(42px, 9vw, 76px);
-  font-weight: 900;
-  letter-spacing: 10px;
-  text-shadow: 0 0 18px #000;
+  font-weight: 800;
+  letter-spacing: 12px;
+  color: #fff;
+  text-shadow: 0 0 25px #ffffff25;
 }
-@keyframes eclipse {
-  0% { transform: translateX(-12px) scale(.98); }
-  100% { transform: translateX(12px) scale(1.04); }
-}
-.web-search {
-  max-width: 520px;
+
+/* SECOND SEARCH BAR */
+
+#searchForm {
+  position: relative;
+  z-index: 2;
   width: 100%;
-  margin-top: 35px;
 }
-.shortcuts {
+
+#webSearch {
+  width: 100%;
+  height: 46px;
+  padding: 0 20px;
+  border: 1px solid #303030;
+  border-radius: 25px;
+  outline: none;
+  background: #111111e8;
+  color: white;
+  font-size: 14px;
+  transition: 0.2s;
+}
+
+#webSearch:focus {
+  border-color: #888;
+  box-shadow: 0 0 18px #ffffff12;
+}
+
+/* SHORTCUTS */
+
+#shortcuts {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 9px;
-  margin-top: 22px;
-  max-width: 400px;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin-top: 25px;
 }
-.shortcut {
+
+#shortcuts button {
   width: 34px;
   height: 34px;
-  border: 1px solid #292929;
-  border-radius: 8px;
-  background: rgba(20,20,20,.9);
+  min-width: 34px;
+  padding: 0;
+  border: 1px solid #333;
+  border-radius: 9px;
+  background: #151515;
   color: white;
-  font-size: 14px;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: .25s;
-}
-.shortcut:hover {
-  background: #333;
-  border-color: #888;
-  transform: translateY(-3px);
-}
-.add {
-  font-size: 20px;
-}
-.settings-button {
-  position: fixed;
-  bottom: 22px;
-  right: 22px;
-  z-index: 10;
-  width: 42px;
-  height: 42px;
   font-size: 19px;
+  cursor: pointer;
+  transition: 0.2s;
 }
-.settings-panel {
+
+#shortcuts button:hover {
+  background: #292929;
+  border-color: #777;
+  transform: translateY(-2px);
+}
+
+/* SETTINGS BUTTON */
+
+#settingsButton {
   position: fixed;
+  right: 22px;
+  bottom: 22px;
+  width: 38px;
+  height: 38px;
+  border: 1px solid #333;
+  border-radius: 10px;
+  background: #151515;
+  color: white;
+  font-size: 19px;
+  cursor: pointer;
   z-index: 20;
+}
+
+#settingsButton:hover {
+  background: #292929;
+}
+
+/* SETTINGS PANEL */
+
+#settingsPanel {
+  position: fixed;
+  z-index: 30;
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  width: min(340px, calc(100% - 32px));
+  width: min(340px, calc(100% - 36px));
   padding: 24px;
-  background: rgba(15,15,15,.96);
-  border: 1px solid #333;
+  border: 1px solid #383838;
   border-radius: 18px;
-  box-shadow: 0 0 50px rgba(255,255,255,.1);
-  backdrop-filter: blur(20px);
-}
-.settings-panel[hidden] {
-  display: none;
-}
-.settings-panel h2 {
-  margin-top: 0;
-  letter-spacing: 2px;
-}
-.settings-panel label {
-  display: block;
-  margin: 18px 0 8px;
-  font-size: 13px;
-  color: #ccc;
-}
-.settings-panel select,
-.settings-panel button {
-  width: 100%;
-  padding: 11px;
-  border-radius: 9px;
-  border: 1px solid #333;
   background: #111;
+  box-shadow: 0 15px 60px #000;
+}
+
+#settingsPanel h2 {
+  margin: 0 0 20px;
+  font-size: 21px;
+}
+
+#settingsPanel label {
+  display: block;
+  margin: 14px 0 7px;
+  color: #ccc;
+  font-size: 13px;
+}
+
+#settingsPanel select {
+  width: 100%;
+  height: 38px;
+  padding: 0 10px;
+  border: 1px solid #333;
+  border-radius: 8px;
+  background: #1c1c1c;
+  color: white;
+}
+
+#settingsPanel input[type="checkbox"] {
+  accent-color: white;
+}
+
+#settingsPanel button {
+  margin-top: 15px;
+  margin-right: 5px;
+  padding: 10px 13px;
+  border: 1px solid #333;
+  border-radius: 8px;
+  background: #222;
+  color: white;
+  cursor: pointer;
+}
+
+/* INTERNAL BROWSER */
+
+#browserViewer {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: #080808;
+  color: white;
+  overflow: hidden;
+}
+
+/* BROWSER TOOLBAR */
+
+#browserToolbar {
+  width: 100%;
+  height: 54px;
+  min-height: 54px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: #111;
+  border-bottom: 1px solid #292929;
+}
+
+#browserToolbar button {
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  flex-shrink: 0;
+  border: 1px solid #333;
+  border-radius: 9px;
+  background: #1c1c1c;
+  color: white;
+  font-size: 17px;
+  cursor: pointer;
+}
+
+#browserToolbar button:hover {
+  background: #303030;
+}
+
+#browserToolbar button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+/* BROWSER ADDRESS BAR */
+
+#browserAddressForm {
+  flex: 1;
+  min-width: 0;
+}
+
+#browserAddress {
+  width: 100%;
+  height: 36px;
+  padding: 0 13px;
+  border: 1px solid #333;
+  border-radius: 20px;
+  outline: none;
+  background: #202020;
   color: white;
   font-size: 14px;
 }
-.settings-panel button {
-  margin-top: 12px;
-  cursor: pointer;
+
+#browserAddress:focus {
+  border-color: #777;
 }
-.settings-panel button:hover {
-  background: #292929;
+
+/* WEBSITE VIEW */
+
+#browserFrame {
+  display: block;
+  width: 100%;
+  height: calc(100% - 54px);
+  border: none;
+  background: white;
 }
+
+/* LIGHT THEME */
+
 body.light-theme {
-  background: #eee;
+  background: #f4f4f4;
   color: #111;
 }
-body.light-theme .search {
-  background: rgba(255,255,255,.85);
+
+body.light-theme .logo {
   color: #111;
-  border-color: #ccc;
 }
-body.light-theme .shortcut {
+
+body.light-theme #address,
+body.light-theme #webSearch {
   background: #fff;
   color: #111;
   border-color: #ccc;
 }
-body.light-theme .settings-panel {
-  background: rgba(255,255,255,.96);
-  color: #111;
-  border-color: #ccc;
-}
-body.light-theme .settings-panel select,
-body.light-theme .settings-panel button {
+
+body.light-theme #shortcuts button,
+body.light-theme #settingsButton {
   background: #eee;
   color: #111;
   border-color: #ccc;
 }
+
+body.light-theme #settingsPanel {
+  background: #fff;
+  color: #111;
+  border-color: #ccc;
+}
+
+/* DISABLE ANIMATIONS */
+
 body.no-animations *,
 body.no-animations *::before,
 body.no-animations *::after {
   animation: none !important;
   transition: none !important;
+}
+
+/* MOBILE */
+
+@media (max-width: 600px) {
+  .top-bar {
+    top: 15px;
+    width: calc(100% - 28px);
+  }
+
+  .logo-area {
+    width: calc(100% - 36px);
+  }
+
+  .logo {
+    letter-spacing: 8px;
+  }
+
+  .eclipse {
+    width: 160px;
+    height: 160px;
+    top: -50px;
+  }
+
+  #browserToolbar {
+    gap: 5px;
+    padding: 7px;
+  }
+
+  #browserToolbar button {
+    width: 32px;
+    min-width: 32px;
+    height: 32px;
+  }
 }
