@@ -7,148 +7,168 @@ const VesselBrowser = {
   currentIndex: -1,
 
   normalizeAddress(input) {
-    let address = input.trim();
+    const value = input.trim();
+    if (!value) return null;
 
-    if (!address) return null;
-
-    if (!/^https?:\/\//i.test(address)) {
-      address = "https://" + address;
+    if (!/^https?:\/\//i.test(value)) {
+      return "https://" + value;
     }
 
-    try {
-      const parsed = new URL(address);
-
-      if (!parsed.hostname.includes(".")) {
-        throw new Error("Invalid address");
-      }
-
-      return parsed.href;
-    } catch {
-      return null;
-    }
+    return value;
   },
 
   open(input) {
-    const address = this.normalizeAddress(input);
+    const value = input.trim();
+    if (!value) return;
 
-    if (!address) return;
+    // Website address
+    if (/^https?:\/\//i.test(value) ||
+        /^([a-z0-9-]+\.)+[a-z]{2,}([/:?#].*)?$/i.test(value)) {
+      const address = this.normalizeAddress(value);
 
-    this.history = this.history.slice(0, this.currentIndex + 1);
-    this.history.push(address);
-    this.currentIndex++;
+      this.history = this.history.slice(0, this.currentIndex + 1);
+      this.history.push(address);
+      this.currentIndex++;
 
-    this.display(address);
+      this.display(address);
+      return;
+    }
+
+    // Otherwise, treat it as a search
+    const engine = VesselSettings.get("searchEngine") || "google";
+
+    const engines = {
+      google: "https://www.google.com/search?q=",
+      bing: "https://www.bing.com/search?q=",
+      duckduckgo: "https://duckduckgo.com/?q="
+    };
+
+    const url = engines[engine] + encodeURIComponent(value);
+    this.showSearch(value, url);
   },
 
-  showSearch(query, url) {
-    this.history = this.history.slice(0, this.currentIndex + 1);
-    this.history.push(url);
-    this.currentIndex++;
-
+  display(address) {
     const home = document.getElementById("homePage");
     const viewer = document.getElementById("browserViewer");
+    const frame = document.getElementById("browserFrame");
+    const addressBar = document.getElementById("browserAddress");
 
     home.style.display = "none";
     viewer.style.display = "block";
 
-    viewer.innerHTML = `
-      <div style="
-        background:#080808;
-        color:white;
-        min-height:100vh;
-        padding:25px;
-        font-family:Arial,sans-serif;
-      ">
-        <button onclick="VesselBrowser.goHome()">← Home</button>
+    if (addressBar) addressBar.value = address;
 
-        <h1 style="text-align:center;margin-top:40px">
-          VESSEL Search
-        </h1>
+    frame.src = address;
+    this.updateButtons();
+  },
 
-        <p style="text-align:center;color:#aaa">
-          Search results for: ${this.escapeHTML(query)}
-        </p>
+  showSearch(query, url) {
+    const home = document.getElementById("homePage");
+    const viewer = document.getElementById("browserViewer");
+    const frame = document.getElementById("browserFrame");
+    const addressBar = document.getElementById("browserAddress");
 
-        <div style="max-width:650px;margin:30px auto;text-align:center">
-          <p>Search results are provided by your selected search engine.</p>
-          <a
-            href="${url}"
-            target="_blank"
-            rel="noopener"
-            style="color:#9ac7ff"
-          >
-            Open results in a new tab
-          </a>
-        </div>
-      </div>
+    this.history = this.history.slice(0, this.currentIndex + 1);
+    this.history.push(url);
+    this.currentIndex++;
+
+    home.style.display = "none";
+    viewer.style.display = "block";
+
+    if (addressBar) addressBar.value = query;
+
+    frame.srcdoc = `
+      <!DOCTYPE html>
+      <html>
+      <head>
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <style>
+          body {
+            background: #080808;
+            color: white;
+            font-family: Arial, sans-serif;
+            text-align: center;
+            padding: 35px 15px;
+          }
+          h1 { letter-spacing: 5px; }
+          .result {
+            font-size: 42px;
+            margin-top: 35px;
+          }
+          a { color: #9ac7ff; }
+          input {
+            width: 80%;
+            padding: 12px;
+            border-radius: 20px;
+            border: 1px solid #555;
+            background: #171717;
+            color: white;
+          }
+        </style>
+      </head>
+      <body>
+        <h1>VESSEL</h1>
+        <p>Search results for: ${this.escapeHTML(query)}</p>
+        <form action="${url}" method="GET">
+          <input value="${this.escapeHTML(query)}" readonly>
+        </form>
+        <p>Search results can't always be embedded by external search engines.</p>
+        <a href="${url}" target="_blank" rel="noopener">Open search results</a>
+      </body>
+      </html>
     `;
 
     this.updateButtons();
   },
 
   escapeHTML(value) {
-    return String(value).replace(/[&<>"']/g, character => ({
+    return String(value).replace(/[&<>"']/g, char => ({
       "&": "&amp;",
       "<": "&lt;",
       ">": "&gt;",
       '"': "&quot;",
       "'": "&#39;"
-    })[character]);
-  },
-
-  display(address) {
-    const home = document.getElementById("homePage");
-    const viewer = document.getElementById("browserViewer");
-
-    viewer.innerHTML = `
-      <div id="browserToolbar">
-        <button onclick="VesselBrowser.goHome()">⌂</button>
-        <button onclick="VesselBrowser.back()">←</button>
-        <button onclick="VesselBrowser.forward()">→</button>
-        <button onclick="VesselBrowser.refresh()">↻</button>
-
-        <input
-          id="browserAddress"
-          value="${this.escapeHTML(address)}"
-          style="flex:1"
-        >
-
-        <button onclick="
-          VesselBrowser.open(document.getElementById('browserAddress').value)
-        ">Go</button>
-      </div>
-
-      <iframe
-        id="browserFrame"
-        src="${this.escapeHTML(address)}"
-        style="width:100%;height:calc(100vh - 55px);border:0"
-        allowfullscreen
-      ></iframe>
-    `;
-
-    home.style.display = "none";
-    viewer.style.display = "block";
-
-    this.updateButtons();
+    })[char]);
   },
 
   back() {
     if (this.currentIndex > 0) {
       this.currentIndex--;
-      this.display(this.history[this.currentIndex]);
+      this.loadHistory();
     }
   },
 
   forward() {
     if (this.currentIndex < this.history.length - 1) {
       this.currentIndex++;
-      this.display(this.history[this.currentIndex]);
+      this.loadHistory();
     }
   },
 
+  loadHistory() {
+    const url = this.history[this.currentIndex];
+
+    if (url.includes("/search?") || url.includes("duckduckgo.com/?q=")) {
+      this.showSearchFromHistory(url);
+    } else {
+      this.display(url);
+    }
+  },
+
+  showSearchFromHistory(url) {
+    const frame = document.getElementById("browserFrame");
+    frame.src = url;
+    this.updateButtons();
+  },
+
   refresh() {
-    if (this.currentIndex >= 0) {
-      this.display(this.history[this.currentIndex]);
+    const frame = document.getElementById("browserFrame");
+    if (frame) {
+      if (frame.srcdoc) {
+        frame.srcdoc = frame.srcdoc;
+      } else {
+        frame.src = frame.src;
+      }
     }
   },
 
@@ -157,7 +177,13 @@ const VesselBrowser = {
     document.getElementById("homePage").style.display = "block";
   },
 
-  updateButtons() {}
+  updateButtons() {
+    document.getElementById("browserBack").disabled =
+      this.currentIndex <= 0;
+
+    document.getElementById("browserForward").disabled =
+      this.currentIndex >= this.history.length - 1;
+  }
 };
 
 window.VesselBrowser = VesselBrowser;
