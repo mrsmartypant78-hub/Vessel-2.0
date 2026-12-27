@@ -1,142 +1,197 @@
-// VESSEL SEARCH
+
+/* =========================
+   VESSEL 2.0 — MAIN SCRIPT
+========================= */
+
+/* SEARCH */
+
 function navigate(value) {
-  value = value.trim();
-  if (!value) return;
-  if (/^https?:\/\//i.test(value)) {
-    location.href = value;
-    return;
-  }
-  if (/^[\w-]+\.[a-z]{2,}([/:?#]|$)/i.test(value)) {
-    location.href = "https://" + value;
-    return;
-  }
+  const query = value.trim();
+  if (!query) return;
+
   const engine = VesselSettings.get("searchEngine");
+
   const engines = {
     google: "https://www.google.com/search?q=",
     bing: "https://www.bing.com/search?q=",
     duckduckgo: "https://duckduckgo.com/?q="
   };
-  location.href =
-    engines[engine] + encodeURIComponent(value);
+
+  const isURL = /^https?:\/\//i.test(query) ||
+    /^[a-z0-9-]+\.[a-z]{2,}/i.test(query);
+
+  if (isURL) {
+    VesselBrowser.open(
+      /^https?:\/\//i.test(query) ? query : "https://" + query
+    );
+  } else {
+    VesselBrowser.open(
+      (engines[engine] || engines.google) +
+      encodeURIComponent(query)
+    );
+  }
 }
-// SEARCH BARS
-document.getElementById("addressForm").onsubmit = e => {
-  e.preventDefault();
-  navigate(document.getElementById("address").value);
-};
-document.getElementById("searchForm").onsubmit = e => {
-  e.preventDefault();
-  navigate(document.getElementById("webSearch").value);
-};
-// SHORTCUTS
-const shortcuts = document.getElementById("shortcuts");
-const addButton = document.getElementById("addShortcut");
-let saved = JSON.parse(
-  localStorage.getItem("vesselShortcuts") || "[]"
-);
-function saveShortcuts() {
+
+/* SHORTCUTS */
+
+const shortcutContainer = document.getElementById("shortcuts");
+const addShortcutButton = document.getElementById("addShortcut");
+
+function getShortcuts() {
+  try {
+    return JSON.parse(localStorage.getItem("vesselShortcuts")) || [];
+  } catch {
+    return [];
+  }
+}
+
+function saveShortcuts(shortcuts) {
   localStorage.setItem(
     "vesselShortcuts",
-    JSON.stringify(saved)
+    JSON.stringify(shortcuts)
   );
 }
+
 function renderShortcuts() {
-  shortcuts.innerHTML = "";
-  saved.forEach((item, index) => {
+  if (!shortcutContainer || !addShortcutButton) return;
+
+  shortcutContainer.querySelectorAll(".shortcut").forEach(
+    button => button.remove()
+  );
+
+  getShortcuts().forEach((shortcut, index) => {
     const button = document.createElement("button");
+
     button.className = "shortcut";
-    button.textContent = item.name;
-    button.title = item.url;
-    button.onclick = () => navigate(item.url);
-    button.oncontextmenu = e => {
-      e.preventDefault();
-      if (confirm("Remove this shortcut?")) {
-        saved.splice(index, 1);
-        saveShortcuts();
-        renderShortcuts();
-      }
-    };
-    shortcuts.appendChild(button);
+    button.type = "button";
+    button.textContent = shortcut.name;
+    button.title = shortcut.url;
+
+    button.addEventListener("click", () => {
+      VesselBrowser.open(shortcut.url);
+    });
+
+    button.addEventListener("contextmenu", event => {
+      event.preventDefault();
+
+      const shortcuts = getShortcuts();
+      shortcuts.splice(index, 1);
+      saveShortcuts(shortcuts);
+      renderShortcuts();
+    });
+
+    shortcutContainer.insertBefore(
+      button,
+      addShortcutButton
+    );
   });
-  shortcuts.appendChild(addButton);
 }
-addButton.onclick = () => {
-  const name = prompt("Shortcut name?");
-  if (!name) return;
-  const url = prompt("Website address?");
-  if (!url) return;
-  saved.push({
-    name: name.slice(0, 2).toUpperCase(),
-    url: url.trim()
+
+if (addShortcutButton) {
+  addShortcutButton.addEventListener("click", () => {
+    const name = prompt("Shortcut name:");
+    if (!name) return;
+
+    const url = prompt("Website address:");
+    if (!url) return;
+
+    const shortcuts = getShortcuts();
+    shortcuts.push({
+      name: name.substring(0, 3),
+      url: url
+    });
+
+    saveShortcuts(shortcuts);
+    renderShortcuts();
   });
-  saveShortcuts();
-  renderShortcuts();
-};
-renderShortcuts();
-// SETTINGS MENU
-const settingsButton =
-  document.getElementById("settingsButton");
-const settingsPanel =
-  document.getElementById("settingsPanel");
-const closeSettings =
-  document.getElementById("closeSettings");
-const themeSelect =
-  document.getElementById("themeSelect");
-const engineSelect =
-  document.getElementById("engineSelect");
-const animationToggle =
-  document.getElementById("animationToggle");
-const resetSettings =
-  document.getElementById("resetSettings");
-// OPEN AND CLOSE
-settingsButton.onclick = () => {
-  settingsPanel.hidden = false;
-};
-closeSettings.onclick = () => {
-  settingsPanel.hidden = true;
-};
-// APPLY SETTINGS
+}
+
+/* SETTINGS */
+
 function applySettings() {
+  if (!window.VesselSettings) return;
+
   const theme = VesselSettings.get("theme");
-  const engine = VesselSettings.get("searchEngine");
   const animations = VesselSettings.get("animations");
+
   document.body.classList.toggle(
     "light-theme",
     theme === "light"
   );
+
   document.body.classList.toggle(
     "no-animations",
-    !animations
+    animations === false
   );
-  themeSelect.value = theme;
-  engineSelect.value = engine;
-  animationToggle.checked = animations;
+
+  const themeSelect = document.getElementById("themeSelect");
+  const engineSelect = document.getElementById("engineSelect");
+  const animationToggle = document.getElementById("animationToggle");
+
+  if (themeSelect) {
+    themeSelect.value = theme;
+  }
+
+  if (engineSelect) {
+    engineSelect.value = VesselSettings.get("searchEngine");
+  }
+
+  if (animationToggle) {
+    animationToggle.checked = animations !== false;
+  }
 }
-// THEME
-themeSelect.onchange = () => {
-  VesselSettings.set("theme", themeSelect.value);
-  applySettings();
-};
-// SEARCH ENGINE
-engineSelect.onchange = () => {
-  VesselSettings.set(
-    "searchEngine",
-    engineSelect.value
-  );
-};
-// ANIMATIONS
-animationToggle.onchange = () => {
-  VesselSettings.set(
-    "animations",
-    animationToggle.checked
-  );
-  applySettings();
-};
-// RESET
-resetSettings.onclick = () => {
-  if (confirm("Reset all VESSEL settings?")) {
+
+const settingsButton = document.getElementById("settingsButton");
+const settingsPanel = document.getElementById("settingsPanel");
+const closeSettings = document.getElementById("closeSettings");
+const resetSettings = document.getElementById("resetSettings");
+
+if (settingsButton && settingsPanel) {
+  settingsButton.addEventListener("click", () => {
+    settingsPanel.hidden = !settingsPanel.hidden;
+  });
+}
+
+if (closeSettings && settingsPanel) {
+  closeSettings.addEventListener("click", () => {
+    settingsPanel.hidden = true;
+  });
+}
+
+const themeSelect = document.getElementById("themeSelect");
+
+if (themeSelect) {
+  themeSelect.addEventListener("change", event => {
+    VesselSettings.set("theme", event.target.value);
+    applySettings();
+  });
+}
+
+const engineSelect = document.getElementById("engineSelect");
+
+if (engineSelect) {
+  engineSelect.addEventListener("change", event => {
+    VesselSettings.set("searchEngine", event.target.value);
+  });
+}
+
+const animationToggle = document.getElementById("animationToggle");
+
+if (animationToggle) {
+  animationToggle.addEventListener("change", event => {
+    VesselSettings.set("animations", event.target.checked);
+    applySettings();
+  });
+}
+
+if (resetSettings) {
+  resetSettings.addEventListener("click", () => {
     VesselSettings.reset();
     applySettings();
-  }
-};
+  });
+}
+
+/* START */
+
+renderShortcuts();
 applySettings();
