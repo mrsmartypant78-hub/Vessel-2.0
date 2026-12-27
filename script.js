@@ -1,213 +1,358 @@
 
-/* =================================
-   VESSEL 2.0 — MAIN SCRIPT
-================================= */
+"use strict";
 
-function navigate(input) {
-  const value = input.trim();
-  if (!value) return;
+// VESSEL 2.0 — Main homepage controller
 
-  // Safe basic arithmetic parser
-  if (/^[0-9+\-*/().%\s]+$/.test(value) &&
-      /\d/.test(value)) {
-    try {
-      const result = Function('"use strict"; return (' + value + ')')();
+const $ = (id) => document.getElementById(id);
 
-      if (typeof result === "number" && Number.isFinite(result)) {
-        showCalculatorResult(value, result);
-        return;
-      }
-    } catch (error) {}
+function safeStorageGet(key, fallback) {
+  try {
+    const value = localStorage.getItem(key);
+    return value === null ? fallback : value;
+  } catch {
+    return fallback;
   }
-
-  VesselBrowser.open(value);
 }
 
-function showCalculatorResult(expression, result) {
-  const home = document.getElementById("homePage");
-  const viewer = document.getElementById("browserViewer");
-  const frame = document.getElementById("browserFrame");
+function safeStorageSet(key, value) {
+  try {
+    localStorage.setItem(key, value);
+  } catch (error) {
+    console.warn("VESSEL storage unavailable:", error);
+  }
+}
 
-  home.style.display = "none";
-  viewer.style.display = "block";
+// Safe arithmetic parser — no eval or Function()
+function calculate(expression) {
+  const input = expression.replace(/\s+/g, "");
+  let position = 0;
 
-  frame.removeAttribute("src");
+  function parseExpression() {
+    let value = parseTerm();
 
-  frame.srcdoc = `
-    <!DOCTYPE html>
-    <html>
-    <head>
-      <meta name="viewport" content="width=device-width, initial-scale=1">
-    </head>
-    <body style="background:#080808;color:white;font-family:Arial;text-align:center;padding:35px">
-      <h2>VESSEL Calculator</h2>
-      <p style="color:#aaa">${escapeHTML(expression)}</p>
-      <h1 style="font-size:48px">${result}</h1>
-      <button onclick="parent.VesselBrowser.goHome()">Back to VESSEL</button>
-    </body>
-    </html>
-  `;
+    while (input[position] === "+" || input[position] === "-") {
+      const operator = input[position++];
+      const right = parseTerm();
+      value = operator === "+" ? value + right : value - right;
+    }
+
+    return value;
+  }
+
+  function parseTerm() {
+    let value = parseUnary();
+
+    while (
+      input[position] === "*" ||
+      input[position] === "/" ||
+      input[position] === "%"
+    ) {
+      const operator = input[position++];
+      const right = parseUnary();
+
+      if ((operator === "/" || operator === "%") && right === 0) {
+        throw new Error("Cannot divide by zero");
+      }
+
+      if (operator === "*") value *= right;
+      if (operator === "/") value /= right;
+      if (operator === "%") value %= right;
+    }
+
+    return value;
+  }
+
+  function parseUnary() {
+    if (input[position] === "+") {
+      position++;
+      return parseUnary();
+    }
+
+    if (input[position] === "-") {
+      position++;
+      return -parseUnary();
+    }
+
+    return parsePrimary();
+  }
+
+  function parsePrimary() {
+    if (input[position] === "(") {
+      position++;
+      const value = parseExpression();
+
+      if (input[position] !== ")") {
+        throw new Error("Missing closing bracket");
+      }
+
+      position++;
+      return value;
+    }
+
+    const match = input.slice(position).match(/^(?:\d+\.?\d*|\.\d+)/);
+
+    if (!match) throw new Error("Invalid expression");
+
+    position += match[0].length;
+    return Number(match[0]);
+  }
+
+  if (!input || !/^[\d+\-*/%.()]+$/.test(input)) {
+    throw new Error("Invalid expression");
+  }
+
+  const result = parseExpression();
+
+  if (position !== input.length || !Number.isFinite(result)) {
+    throw new Error("Invalid expression");
+  }
+
+  return result;
 }
 
 function escapeHTML(value) {
-  return String(value).replace(/[&<>"']/g, char => ({
+  return String(value).replace(/[&<>"']/g, character => ({
     "&": "&amp;",
     "<": "&lt;",
     ">": "&gt;",
     '"': "&quot;",
     "'": "&#39;"
-  })[char]);
+  })[character]);
 }
 
-/* SEARCH FORM */
+function showCalculatorResult(expression, result) {
+  $("homePage").style.display = "none";
+  $("browserViewer").style.display = "block";
 
-document.getElementById("searchForm")
-  .addEventListener("submit", function(event) {
-    event.preventDefault();
-    navigate(document.getElementById("webSearch").value);
-  });
-
-/* HOMEPAGE ADDRESS BAR */
-
-document.getElementById("addressForm")
-  .addEventListener("submit", function(event) {
-    event.preventDefault();
-    navigate(document.getElementById("address").value);
-  });
-
-/* SHORTCUTS */
-
-const shortcutContainer = document.getElementById("shortcuts");
-
-function renderShortcuts() {
-  const saved = JSON.parse(
-    localStorage.getItem("vesselShortcuts") || "[]"
-  );
-
-  shortcutContainer
-    .querySelectorAll(".shortcut:not(#addShortcut)")
-    .forEach(item => item.remove());
-
-  saved.forEach((item, index) => {
-    const button = document.createElement("button");
-
-    button.className = "shortcut";
-    button.textContent = item.name;
-    button.title = item.url;
-
-    button.onclick = () => VesselBrowser.open(item.url);
-
-    button.oncontextmenu = event => {
-      event.preventDefault();
-
-      saved.splice(index, 1);
-
-      localStorage.setItem(
-        "vesselShortcuts",
-        JSON.stringify(saved)
-      );
-
-      renderShortcuts();
-    };
-
-    shortcutContainer.insertBefore(
-      button,
-      document.getElementById("addShortcut")
-    );
-  });
+  $("browserFrame").srcdoc = `
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <meta name="viewport" content="width=device-width, initial-scale=1">
+      <style>
+        body {
+          background: #080808;
+          color: white;
+          font-family: Arial, sans-serif;
+          display: grid;
+          place-content: center;
+          min-height: 90vh;
+          text-align: center;
+        }
+        .result { font-size: 42px; margin-top: 15px; }
+        .expression { color: #999; }
+      </style>
+    </head>
+    <body>
+      <div class="expression">${escapeHTML(expression)}</div>
+      <div class="result">${escapeHTML(result)}</div>
+    </body>
+    </html>
+  `;
 }
 
-document.getElementById("addShortcut")
-  .addEventListener("click", function() {
-    const name = prompt("Shortcut name:");
-    if (!name) return;
+function navigate(input) {
+  const value = input.trim();
+  if (!value) return;
 
-    const url = prompt("Website address:");
-    if (!url) return;
+  try {
+    const result = calculate(value);
 
-    const saved = JSON.parse(
-      localStorage.getItem("vesselShortcuts") || "[]"
-    );
+    if (/[\d][+\-*/%()]|[+\-*/%]/.test(value)) {
+      showCalculatorResult(value, result);
+      return;
+    }
+  } catch {
+    // Not a valid calculation; continue to normal navigation.
+  }
 
-    saved.push({
-      name: name.substring(0, 3).toUpperCase(),
-      url: url
-    });
+  if (window.VesselBrowser) {
+    VesselBrowser.open(value);
+  }
+}
 
-    localStorage.setItem(
-      "vesselShortcuts",
-      JSON.stringify(saved)
-    );
-
-    renderShortcuts();
-  });
-
-/* SETTINGS */
-
-const settingsButton =
-  document.getElementById("settingsButton");
-
-const settingsPanel =
-  document.getElementById("settingsPanel");
-
-settingsButton.addEventListener("click", () => {
-  settingsPanel.hidden = false;
-  settingsPanel.style.display = "block";
+// Search and address forms
+$("searchForm")?.addEventListener("submit", event => {
+  event.preventDefault();
+  navigate($("webSearch").value);
 });
 
-document.getElementById("closeSettings")
-  .addEventListener("click", () => {
-    settingsPanel.style.display = "none";
-    settingsPanel.hidden = true;
+$("addressForm")?.addEventListener("submit", event => {
+  event.preventDefault();
+  navigate($("address").value);
+});
+
+// Shortcuts
+function getShortcuts() {
+  try {
+    const saved = JSON.parse(
+      safeStorageGet("vesselShortcuts", "[]")
+    );
+
+    return Array.isArray(saved) ? saved.slice(0, 24) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveShortcuts(shortcuts) {
+  safeStorageSet("vesselShortcuts", JSON.stringify(shortcuts));
+}
+
+function normalizeAddress(value) {
+  let address = value.trim();
+
+  if (!/^https?:\/\//i.test(address)) {
+    address = "https://" + address;
+  }
+
+  try {
+    const url = new URL(address);
+
+    if (!["http:", "https:"].includes(url.protocol)) {
+      return null;
+    }
+
+    return url.href;
+  } catch {
+    return null;
+  }
+}
+
+function renderShortcuts() {
+  const container = $("shortcuts");
+  if (!container) return;
+
+  container.querySelectorAll(".shortcut").forEach(button => button.remove());
+
+  getShortcuts().forEach(shortcut => {
+    if (!shortcut || typeof shortcut.name !== "string" ||
+        typeof shortcut.url !== "string") return;
+
+    const button = document.createElement("button");
+    button.className = "shortcut";
+    button.type = "button";
+    button.textContent = shortcut.name.slice(0, 2);
+    button.title = shortcut.name;
+
+    button.addEventListener("click", () => {
+      navigate(shortcut.url);
+    });
+
+    container.insertBefore(button, $("addShortcut"));
+  });
+}
+
+$("addShortcut")?.addEventListener("click", () => {
+  const name = prompt("Shortcut name:");
+  if (!name || !name.trim()) return;
+
+  const address = prompt("Website address:");
+  if (!address || !address.trim()) return;
+
+  const url = normalizeAddress(address);
+
+  if (!url) {
+    alert("Please enter a valid website address.");
+    return;
+  }
+
+  const shortcuts = getShortcuts();
+
+  if (shortcuts.length >= 24) {
+    alert("Maximum of 24 shortcuts reached.");
+    return;
+  }
+
+  shortcuts.push({
+    name: name.trim().slice(0, 30),
+    url
   });
 
+  saveShortcuts(shortcuts);
+  renderShortcuts();
+});
+
+// Settings
+function readSettings() {
+  try {
+    const settings = JSON.parse(
+      safeStorageGet("vesselSettings", "{}")
+    );
+
+    return {
+      theme: ["dark", "light"].includes(settings.theme)
+        ? settings.theme : "dark",
+      searchEngine: ["google", "bing", "duckduckgo"].includes(settings.searchEngine)
+        ? settings.searchEngine : "google",
+      animations: typeof settings.animations === "boolean"
+        ? settings.animations : true
+    };
+  } catch {
+    return {
+      theme: "dark",
+      searchEngine: "google",
+      animations: true
+    };
+  }
+}
+
 function applySettings() {
-  const theme = VesselSettings.get("theme");
-  const animations = VesselSettings.get("animations");
+  const settings = readSettings();
 
   document.body.classList.toggle(
     "light-theme",
-    theme === "light"
+    settings.theme === "light"
   );
 
   document.body.classList.toggle(
     "no-animations",
-    !animations
+    !settings.animations
   );
 
-  document.getElementById("themeSelect").value = theme;
-
-  document.getElementById("engineSelect").value =
-    VesselSettings.get("searchEngine");
-
-  document.getElementById("animationToggle").checked =
-    animations;
+  if ($("themeSelect")) $("themeSelect").value = settings.theme;
+  if ($("engineSelect")) $("engineSelect").value = settings.searchEngine;
+  if ($("animationToggle")) $("animationToggle").checked = settings.animations;
 }
 
-document.getElementById("themeSelect")
-  .addEventListener("change", event => {
-    VesselSettings.set("theme", event.target.value);
-    applySettings();
-  });
+function updateSetting(key, value) {
+  const settings = readSettings();
+  settings[key] = value;
 
-document.getElementById("engineSelect")
-  .addEventListener("change", event => {
-    VesselSettings.set("searchEngine", event.target.value);
-  });
+  safeStorageSet("vesselSettings", JSON.stringify(settings));
+  applySettings();
+}
 
-document.getElementById("animationToggle")
-  .addEventListener("change", event => {
-    VesselSettings.set("animations", event.target.checked);
-    applySettings();
-  });
+$("settingsButton")?.addEventListener("click", () => {
+  const panel = $("settingsPanel");
+  if (panel) panel.hidden = !panel.hidden;
+});
 
-document.getElementById("resetSettings")
-  .addEventListener("click", () => {
-    VesselSettings.reset();
-    applySettings();
-  });
+$("closeSettings")?.addEventListener("click", () => {
+  if ($("settingsPanel")) $("settingsPanel").hidden = true;
+});
 
-/* INITIALIZE */
+$("themeSelect")?.addEventListener("change", event => {
+  updateSetting("theme", event.target.value);
+});
+
+$("engineSelect")?.addEventListener("change", event => {
+  updateSetting("searchEngine", event.target.value);
+});
+
+$("animationToggle")?.addEventListener("change", event => {
+  updateSetting("animations", event.target.checked);
+});
+
+$("resetSettings")?.addEventListener("click", () => {
+  safeStorageSet("vesselSettings", JSON.stringify({
+    theme: "dark",
+    searchEngine: "google",
+    animations: true
+  }));
+
+  applySettings();
+});
 
 renderShortcuts();
 applySettings();
