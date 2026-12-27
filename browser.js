@@ -1,4 +1,3 @@
-
 /* =================================
    VESSEL 2.0 — INTERNAL BROWSER
 ================================= */
@@ -12,7 +11,6 @@ const VesselBrowser = {
 
     if (!address) return null;
 
-    // Automatically add HTTPS
     if (!/^https?:\/\//i.test(address)) {
       address = "https://" + address;
     }
@@ -21,13 +19,12 @@ const VesselBrowser = {
       const parsed = new URL(address);
 
       if (!parsed.hostname.includes(".")) {
-        throw new Error("Not a website");
+        throw new Error("Invalid address");
       }
 
       return parsed.href;
     } catch {
-      return "https://www.google.com/search?q=" +
-        encodeURIComponent(input.trim());
+      return null;
     }
   },
 
@@ -36,37 +33,101 @@ const VesselBrowser = {
 
     if (!address) return;
 
-    this.history = this.history.slice(
-      0,
-      this.currentIndex + 1
-    );
-
+    this.history = this.history.slice(0, this.currentIndex + 1);
     this.history.push(address);
     this.currentIndex++;
 
     this.display(address);
   },
 
+  showSearch(query, url) {
+    this.history = this.history.slice(0, this.currentIndex + 1);
+    this.history.push(url);
+    this.currentIndex++;
+
+    const home = document.getElementById("homePage");
+    const viewer = document.getElementById("browserViewer");
+
+    home.style.display = "none";
+    viewer.style.display = "block";
+
+    viewer.innerHTML = `
+      <div style="
+        background:#080808;
+        color:white;
+        min-height:100vh;
+        padding:25px;
+        font-family:Arial,sans-serif;
+      ">
+        <button onclick="VesselBrowser.goHome()">← Home</button>
+
+        <h1 style="text-align:center;margin-top:40px">
+          VESSEL Search
+        </h1>
+
+        <p style="text-align:center;color:#aaa">
+          Search results for: ${this.escapeHTML(query)}
+        </p>
+
+        <div style="max-width:650px;margin:30px auto;text-align:center">
+          <p>Search results are provided by your selected search engine.</p>
+          <a
+            href="${url}"
+            target="_blank"
+            rel="noopener"
+            style="color:#9ac7ff"
+          >
+            Open results in a new tab
+          </a>
+        </div>
+      </div>
+    `;
+
+    this.updateButtons();
+  },
+
+  escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, character => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    })[character]);
+  },
+
   display(address) {
     const home = document.getElementById("homePage");
     const viewer = document.getElementById("browserViewer");
-    const frame = document.getElementById("browserFrame");
-    const addressBar = document.getElementById("browserAddress");
 
-    if (!viewer || !frame) {
-      console.error("VESSEL browser elements are missing.");
-      return;
-    }
+    viewer.innerHTML = `
+      <div id="browserToolbar">
+        <button onclick="VesselBrowser.goHome()">⌂</button>
+        <button onclick="VesselBrowser.back()">←</button>
+        <button onclick="VesselBrowser.forward()">→</button>
+        <button onclick="VesselBrowser.refresh()">↻</button>
 
-    if (home) home.style.display = "none";
+        <input
+          id="browserAddress"
+          value="${this.escapeHTML(address)}"
+          style="flex:1"
+        >
 
+        <button onclick="
+          VesselBrowser.open(document.getElementById('browserAddress').value)
+        ">Go</button>
+      </div>
+
+      <iframe
+        id="browserFrame"
+        src="${this.escapeHTML(address)}"
+        style="width:100%;height:calc(100vh - 55px);border:0"
+        allowfullscreen
+      ></iframe>
+    `;
+
+    home.style.display = "none";
     viewer.style.display = "block";
-
-    if (addressBar) {
-      addressBar.value = address;
-    }
-
-    frame.src = address;
 
     this.updateButtons();
   },
@@ -86,35 +147,17 @@ const VesselBrowser = {
   },
 
   refresh() {
-    const frame = document.getElementById("browserFrame");
-
-    if (frame) {
-      frame.src = this.history[this.currentIndex];
+    if (this.currentIndex >= 0) {
+      this.display(this.history[this.currentIndex]);
     }
   },
 
   goHome() {
-    const viewer = document.getElementById("browserViewer");
-    const home = document.getElementById("homePage");
-
-    if (viewer) viewer.style.display = "none";
-    if (home) home.style.display = "block";
+    document.getElementById("browserViewer").style.display = "none";
+    document.getElementById("homePage").style.display = "block";
   },
 
-  updateButtons() {
-    const back = document.getElementById("browserBack");
-    const forward = document.getElementById("browserForward");
-
-    if (back) {
-      back.disabled = this.currentIndex <= 0;
-    }
-
-    if (forward) {
-      forward.disabled =
-        this.currentIndex >= this.history.length - 1;
-    }
-  }
+  updateButtons() {}
 };
 
-// Make available to the rest of VESSEL
 window.VesselBrowser = VesselBrowser;
