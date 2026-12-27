@@ -1,64 +1,132 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#000000">
-
   <title>VESSEL</title>
-
   <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
 
-  <!-- Top address bar -->
-  <header class="top-bar">
-    <form id="addressForm">
-      <input
-        class="search"
-        id="address"
-        type="text"
-        placeholder="Search or enter address..."
-        autocomplete="off"
-      >
-    </form>
-  </header>
+  <main id="homePage">
 
-  <!-- Main homepage -->
-  <main class="center">
+    <header class="top-bar">
+      <form id="addressForm">
+        <input
+          id="address"
+          type="text"
+          placeholder="Search or enter address..."
+          autocomplete="off"
+        >
+      </form>
+    </header>
 
-    <!-- Eclipse and logo -->
-    <div class="logo-area">
+    <section class="logo-area">
       <div class="eclipse"></div>
-      <div class="logo">VESSEL</div>
-    </div>
+      <h1 class="logo">VESSEL</h1>
 
-    <!-- Main search bar -->
-    <form class="web-search" id="searchForm">
-      <input
-        class="search"
-        id="webSearch"
-        type="text"
-        placeholder="Search the web..."
-        autocomplete="off"
-      >
-    </form>
+      <form id="searchForm">
+        <input
+          id="webSearch"
+          type="text"
+          placeholder="Search the web..."
+          autocomplete="off"
+        >
+      </form>
 
-    <!-- Website shortcuts -->
-    <div class="shortcuts" id="shortcuts">
-      <button
-        class="shortcut add"
-        id="addShortcut"
-        type="button"
-      >+</button>
-    </div>
+      <div id="shortcuts">
+        <button id="addShortcut" type="button">+</button>
+      </div>
+    </section>
+
+    <button id="settingsButton" type="button">⚙</button>
+
+    <section id="settingsPanel" hidden>
+      <h2>Settings</h2>
+
+      <label for="themeSelect">Theme</label>
+      <select id="themeSelect">
+        <option value="dark">Dark</option>
+        <option value="light">Light</option>
+      </select>
+
+      <label for="engineSelect">Search engine</label>
+      <select id="engineSelect">
+        <option value="google">Google</option>
+        <option value="bing">Bing</option>
+        <option value="duckduckgo">DuckDuckGo</option>
+      </select>
+
+      <label>
+        <input id="animationToggle" type="checkbox" checked>
+        Eclipse animation
+      </label>
+
+      <button id="resetSettings" type="button">Reset settings</button>
+      <button id="closeSettings" type="button">Close</button>
+    </section>
 
   </main>
 
-  <!-- Settings and functionality -->
+  <!-- INTERNAL BROWSER -->
+
+  <section id="browserViewer" style="display:none;">
+
+    <nav id="browserToolbar">
+      <button id="browserHome" type="button" onclick="VesselBrowser.goHome()">⌂</button>
+      <button id="browserBack" type="button" onclick="VesselBrowser.back()">←</button>
+      <button id="browserForward" type="button" onclick="VesselBrowser.forward()">→</button>
+      <button id="browserRefresh" type="button" onclick="VesselBrowser.refresh()">↻</button>
+
+      <form id="browserAddressForm">
+        <input
+          id="browserAddress"
+          type="text"
+          placeholder="Enter website..."
+          autocomplete="off"
+        >
+      </form>
+    </nav>
+
+    <iframe
+      id="browserFrame"
+      title="VESSEL Browser"
+      referrerpolicy="strict-origin-when-cross-origin"
+      allow="fullscreen"
+    ></iframe>
+
+  </section>
+
   <script src="settings.js"></script>
+  <script src="browser.js"></script>
   <script src="script.js"></script>
+
+  <script>
+    document.getElementById("browserAddressForm")
+      .addEventListener("submit", function(event) {
+        event.preventDefault();
+
+        const input = document.getElementById("browserAddress");
+        VesselBrowser.open(input.value);
+      });
+
+    document.getElementById("addressForm")
+      .addEventListener("submit", function(event) {
+        event.preventDefault();
+        VesselBrowser.open(document.getElementById("address").value);
+      });
+
+    document.getElementById("searchForm")
+      .addEventListener("submit", function(event) {
+        event.preventDefault();
+        VesselBrowser.open(
+          "https://www.google.com/search?q=" +
+          encodeURIComponent(document.getElementById("webSearch").value)
+        );
+      });
+  </script>
 
 </body>
 </html>
