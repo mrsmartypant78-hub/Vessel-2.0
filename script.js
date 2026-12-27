@@ -1,37 +1,60 @@
+const shortcuts = document.getElementById("shortcuts");
+const addButton = document.getElementById("addShortcut");
+
+let saved = JSON.parse(
+  localStorage.getItem("vesselShortcuts") || "[]"
+);
+
 function navigate(value) {
   value = value.trim();
   if (!value) return;
 
-  if (/^https?:\/\//i.test(value)) {
-    location.href = value;
-  } else if (/^[\w-]+\.[a-z]{2,}/i.test(value)) {
-    location.href = "https://" + value;
-  } else {
-    location.href = "https://www.google.com/search?q=" +
+  let url;
+
+  try {
+    url = new URL(
+      /^https?:\/\//i.test(value) ? value : "https://" + value
+    );
+
+    if (!["http:", "https:"].includes(url.protocol)) {
+      throw new Error();
+    }
+
+    if (!value.includes(".") && !/^https?:\/\//i.test(value)) {
+      throw new Error();
+    }
+
+    location.href = url.href;
+  } catch {
+    location.href =
+      "https://www.google.com/search?q=" +
       encodeURIComponent(value);
   }
 }
 
-document.getElementById("addressForm").addEventListener("submit", e => {
+document.getElementById("addressForm").onsubmit = e => {
   e.preventDefault();
   navigate(document.getElementById("address").value);
-});
+};
 
-document.getElementById("searchForm").addEventListener("submit", e => {
+document.getElementById("searchForm").onsubmit = e => {
   e.preventDefault();
   navigate(document.getElementById("webSearch").value);
-});
+};
 
-const shortcuts = document.getElementById("shortcuts");
-const addButton = document.getElementById("addShortcut");
-
-let saved = JSON.parse(localStorage.getItem("vesselShortcuts") || "[]");
+function saveShortcuts() {
+  localStorage.setItem(
+    "vesselShortcuts",
+    JSON.stringify(saved)
+  );
+}
 
 function renderShortcuts() {
   shortcuts.innerHTML = "";
 
   saved.forEach((item, index) => {
     const button = document.createElement("button");
+
     button.className = "shortcut";
     button.textContent = item.name;
     button.title = item.url;
@@ -40,9 +63,12 @@ function renderShortcuts() {
 
     button.oncontextmenu = e => {
       e.preventDefault();
-      saved.splice(index, 1);
-      localStorage.setItem("vesselShortcuts", JSON.stringify(saved));
-      renderShortcuts();
+
+      if (confirm("Remove this shortcut?")) {
+        saved.splice(index, 1);
+        saveShortcuts();
+        renderShortcuts();
+      }
     };
 
     shortcuts.appendChild(button);
@@ -52,18 +78,18 @@ function renderShortcuts() {
 }
 
 addButton.onclick = () => {
-  const name = prompt("Shortcut name?");
+  const name = prompt("Enter shortcut name:");
   if (!name) return;
 
-  const url = prompt("Website address?");
+  const url = prompt("Enter website address:");
   if (!url) return;
 
   saved.push({
     name: name.slice(0, 2).toUpperCase(),
-    url
+    url: url.trim()
   });
 
-  localStorage.setItem("vesselShortcuts", JSON.stringify(saved));
+  saveShortcuts();
   renderShortcuts();
 };
 
