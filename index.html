@@ -1,16 +1,15 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080808">
   <title>VESSEL</title>
   <link rel="stylesheet" href="style.css">
 </head>
-
 <body>
-
   <main id="homePage">
-
     <header class="top-bar">
       <form id="addressForm">
         <input
@@ -18,6 +17,7 @@
           type="text"
           placeholder="Search or enter address..."
           autocomplete="off"
+          aria-label="Address bar"
         >
       </form>
     </header>
@@ -32,15 +32,16 @@
           type="text"
           placeholder="Search the web..."
           autocomplete="off"
+          aria-label="Web search"
         >
       </form>
 
       <div id="shortcuts">
-        <button id="addShortcut" type="button">+</button>
+        <button id="addShortcut" type="button" aria-label="Add shortcut">+</button>
       </div>
     </section>
 
-    <button id="settingsButton" type="button">⚙</button>
+    <button id="settingsButton" type="button" aria-label="Settings">⚙</button>
 
     <section id="settingsPanel" hidden>
       <h2>Settings</h2>
@@ -66,16 +67,21 @@
       <button id="resetSettings" type="button">Reset settings</button>
       <button id="closeSettings" type="button">Close</button>
     </section>
-
   </main>
 
   <section id="browserViewer" style="display:none;">
-
     <nav id="browserToolbar">
-      <button id="browserHome" type="button" onclick="VesselBrowser.goHome()">⌂</button>
-      <button id="browserBack" type="button" onclick="VesselBrowser.back()">←</button>
-      <button id="browserForward" type="button" onclick="VesselBrowser.forward()">→</button>
-      <button id="browserRefresh" type="button" onclick="VesselBrowser.refresh()">↻</button>
+      <button id="browserHome" type="button"
+        onclick="VesselBrowser.goHome()" aria-label="Home">⌂</button>
+
+      <button id="browserBack" type="button"
+        onclick="VesselBrowser.back()" aria-label="Back">←</button>
+
+      <button id="browserForward" type="button"
+        onclick="VesselBrowser.forward()" aria-label="Forward">→</button>
+
+      <button id="browserRefresh" type="button"
+        onclick="VesselBrowser.refresh()" aria-label="Refresh">↻</button>
 
       <form id="browserAddressForm">
         <input
@@ -83,8 +89,14 @@
           type="text"
           placeholder="Enter website..."
           autocomplete="off"
+          aria-label="Browser address"
         >
       </form>
+
+      <button id="browserOpenExternal" type="button"
+        onclick="VesselBrowser.openExternal()"
+        aria-label="Open externally"
+        title="Open in new tab">↗</button>
     </nav>
 
     <iframe
@@ -93,12 +105,10 @@
       referrerpolicy="strict-origin-when-cross-origin"
       allow="fullscreen"
     ></iframe>
-
   </section>
 
   <script src="settings.js"></script>
   <script src="browser.js"></script>
   <script src="script.js"></script>
-
 </body>
 </html>
