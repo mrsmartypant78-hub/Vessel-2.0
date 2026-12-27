@@ -3,43 +3,61 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#000000">
+
   <title>VESSEL</title>
+
   <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
 
-  <div class="top-bar">
+  <!-- Top address bar -->
+  <header class="top-bar">
     <form id="addressForm">
       <input
         class="search"
         id="address"
+        type="text"
         placeholder="Search or enter address..."
+        autocomplete="off"
       >
     </form>
-  </div>
+  </header>
 
+  <!-- Main homepage -->
   <main class="center">
 
+    <!-- Eclipse and logo -->
     <div class="logo-area">
       <div class="eclipse"></div>
       <div class="logo">VESSEL</div>
     </div>
 
+    <!-- Main search bar -->
     <form class="web-search" id="searchForm">
       <input
         class="search"
         id="webSearch"
+        type="text"
         placeholder="Search the web..."
+        autocomplete="off"
       >
     </form>
 
+    <!-- Website shortcuts -->
     <div class="shortcuts" id="shortcuts">
-      <button class="shortcut add" id="addShortcut" type="button">+</button>
+      <button
+        class="shortcut add"
+        id="addShortcut"
+        type="button"
+      >+</button>
     </div>
 
   </main>
 
+  <!-- Settings and functionality -->
+  <script src="settings.js"></script>
   <script src="script.js"></script>
 
 </body>
