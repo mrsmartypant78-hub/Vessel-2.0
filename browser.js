@@ -1,45 +1,73 @@
 
-const Browser = {
+/* =================================
+   VESSEL 2.0 — INTERNAL BROWSER
+================================= */
+
+const VesselBrowser = {
   history: [],
   currentIndex: -1,
 
-  open(url) {
-    let address = url.trim();
+  normalizeAddress(input) {
+    let address = input.trim();
 
-    if (!address) return;
+    if (!address) return null;
 
+    // Automatically add HTTPS
     if (!/^https?:\/\//i.test(address)) {
       address = "https://" + address;
     }
 
     try {
-      new URL(address);
-    } catch {
-      address = "https://www.google.com/search?q=" +
-        encodeURIComponent(url);
-    }
+      const parsed = new URL(address);
 
-    this.history = this.history.slice(0, this.currentIndex + 1);
+      if (!parsed.hostname.includes(".")) {
+        throw new Error("Not a website");
+      }
+
+      return parsed.href;
+    } catch {
+      return "https://www.google.com/search?q=" +
+        encodeURIComponent(input.trim());
+    }
+  },
+
+  open(input) {
+    const address = this.normalizeAddress(input);
+
+    if (!address) return;
+
+    this.history = this.history.slice(
+      0,
+      this.currentIndex + 1
+    );
+
     this.history.push(address);
     this.currentIndex++;
 
     this.display(address);
   },
 
-  display(url) {
+  display(address) {
+    const home = document.getElementById("homePage");
     const viewer = document.getElementById("browserViewer");
     const frame = document.getElementById("browserFrame");
-    const home = document.getElementById("homePage");
+    const addressBar = document.getElementById("browserAddress");
 
     if (!viewer || !frame) {
-      console.error("Browser viewer elements are missing.");
+      console.error("VESSEL browser elements are missing.");
       return;
     }
 
     if (home) home.style.display = "none";
+
     viewer.style.display = "block";
 
-    frame.src = url;
+    if (addressBar) {
+      addressBar.value = address;
+    }
+
+    frame.src = address;
+
     this.updateButtons();
   },
 
@@ -59,7 +87,10 @@ const Browser = {
 
   refresh() {
     const frame = document.getElementById("browserFrame");
-    if (frame) frame.src = frame.src;
+
+    if (frame) {
+      frame.src = this.history[this.currentIndex];
+    }
   },
 
   goHome() {
@@ -74,11 +105,16 @@ const Browser = {
     const back = document.getElementById("browserBack");
     const forward = document.getElementById("browserForward");
 
-    if (back) back.disabled = this.currentIndex <= 0;
+    if (back) {
+      back.disabled = this.currentIndex <= 0;
+    }
+
     if (forward) {
-      forward.disabled = this.currentIndex >= this.history.length - 1;
+      forward.disabled =
+        this.currentIndex >= this.history.length - 1;
     }
   }
 };
 
-window.VesselBrowser = Browser;
+// Make available to the rest of VESSEL
+window.VesselBrowser = VesselBrowser;
