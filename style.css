@@ -1,7 +1,6 @@
 * {
   box-sizing: border-box;
 }
-
 body {
   margin: 0;
   min-height: 100vh;
@@ -9,8 +8,8 @@ body {
   color: white;
   font-family: Arial, sans-serif;
   overflow-x: hidden;
+  transition: background .3s, color .3s;
 }
-
 body::before {
   content: "";
   position: fixed;
@@ -25,18 +24,14 @@ body::before {
   opacity: .35;
   animation: stars 15s linear infinite;
 }
-
 @keyframes stars {
-  from { transform: translateY(0); }
   to { transform: translateY(-80px); }
 }
-
 .top-bar {
   padding: 14px 18px;
   position: relative;
   z-index: 5;
 }
-
 .search {
   width: 100%;
   height: 38px;
@@ -50,12 +45,10 @@ body::before {
   transition: .3s;
   backdrop-filter: blur(12px);
 }
-
 .search:focus {
   border-color: #888;
   box-shadow: 0 0 18px rgba(255,255,255,.12);
 }
-
 .center {
   min-height: 75vh;
   display: flex;
@@ -66,7 +59,6 @@ body::before {
   position: relative;
   z-index: 1;
 }
-
 .logo-area {
   position: relative;
   display: flex;
@@ -75,7 +67,6 @@ body::before {
   margin-bottom: 35px;
   min-height: 190px;
 }
-
 .eclipse {
   position: absolute;
   width: 190px;
@@ -88,7 +79,6 @@ body::before {
     0 0 75px rgba(255,255,255,.3);
   animation: eclipse 8s ease-in-out infinite alternate;
 }
-
 .eclipse::before {
   content: "";
   position: absolute;
@@ -97,7 +87,6 @@ body::before {
   border: 2px solid rgba(255,255,255,.9);
   filter: blur(4px);
 }
-
 .logo {
   position: relative;
   z-index: 2;
@@ -105,35 +94,16 @@ body::before {
   font-weight: 900;
   letter-spacing: 10px;
   text-shadow: 0 0 18px #000;
-  animation: appear 1.5s ease;
 }
-
 @keyframes eclipse {
-  0% {
-    transform: translateX(-12px) scale(.98);
-  }
-  100% {
-    transform: translateX(12px) scale(1.04);
-  }
+  0% { transform: translateX(-12px) scale(.98); }
+  100% { transform: translateX(12px) scale(1.04); }
 }
-
-@keyframes appear {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
 .web-search {
   max-width: 520px;
   width: 100%;
   margin-top: 35px;
 }
-
 .shortcuts {
   display: flex;
   flex-wrap: wrap;
@@ -142,7 +112,6 @@ body::before {
   margin-top: 22px;
   max-width: 400px;
 }
-
 .shortcut {
   width: 34px;
   height: 34px;
@@ -157,13 +126,95 @@ body::before {
   justify-content: center;
   transition: .25s;
 }
-
 .shortcut:hover {
   background: #333;
   border-color: #888;
   transform: translateY(-3px);
 }
-
 .add {
   font-size: 20px;
+}
+.settings-button {
+  position: fixed;
+  bottom: 22px;
+  right: 22px;
+  z-index: 10;
+  width: 42px;
+  height: 42px;
+  font-size: 19px;
+}
+.settings-panel {
+  position: fixed;
+  z-index: 20;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(340px, calc(100% - 32px));
+  padding: 24px;
+  background: rgba(15,15,15,.96);
+  border: 1px solid #333;
+  border-radius: 18px;
+  box-shadow: 0 0 50px rgba(255,255,255,.1);
+  backdrop-filter: blur(20px);
+}
+.settings-panel[hidden] {
+  display: none;
+}
+.settings-panel h2 {
+  margin-top: 0;
+  letter-spacing: 2px;
+}
+.settings-panel label {
+  display: block;
+  margin: 18px 0 8px;
+  font-size: 13px;
+  color: #ccc;
+}
+.settings-panel select,
+.settings-panel button {
+  width: 100%;
+  padding: 11px;
+  border-radius: 9px;
+  border: 1px solid #333;
+  background: #111;
+  color: white;
+  font-size: 14px;
+}
+.settings-panel button {
+  margin-top: 12px;
+  cursor: pointer;
+}
+.settings-panel button:hover {
+  background: #292929;
+}
+body.light-theme {
+  background: #eee;
+  color: #111;
+}
+body.light-theme .search {
+  background: rgba(255,255,255,.85);
+  color: #111;
+  border-color: #ccc;
+}
+body.light-theme .shortcut {
+  background: #fff;
+  color: #111;
+  border-color: #ccc;
+}
+body.light-theme .settings-panel {
+  background: rgba(255,255,255,.96);
+  color: #111;
+  border-color: #ccc;
+}
+body.light-theme .settings-panel select,
+body.light-theme .settings-panel button {
+  background: #eee;
+  color: #111;
+  border-color: #ccc;
+}
+body.no-animations *,
+body.no-animations *::before,
+body.no-animations *::after {
+  animation: none !important;
+  transition: none !important;
 }
